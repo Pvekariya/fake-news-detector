@@ -1,0 +1,24 @@
+version: '3.9'
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - FAISS_INDEX_PATH=backend/data/news_faiss.idx
+      - META_PATH=backend/data/news_meta.json
+    volumes:
+      - ./backend/data:/app/backend/data
+      - ./backend/models:/app/backend/models
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_API_BASE=http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend

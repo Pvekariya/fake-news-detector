@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# ML / Models
+backend/models/
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Datasets
+*.csv
+*.jsonl
+
+# Node
+node_modules/
+
+# OS
+.DS_Store

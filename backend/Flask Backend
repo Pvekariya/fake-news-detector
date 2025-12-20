@@ -1,0 +1,42 @@
+import os
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from model_loader import predict_text # We will create this module next
+# Initialize Flask App
+app = Flask(__name__)
+CORS(app) # Enable Cross-Origin Resource Sharing
+
+# --- API Endpoints ---
+@app.route('/', methods=['GET'])
+def index():
+    """A simple endpoint to check if the server is running."""
+    return "<h1>Fake News Detector Backend</h1><p>The server is up and running!</p>"
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    """
+    The main prediction endpoint.
+    Receives text from the frontend and returns a prediction.
+    """
+    if not request.json or 'text' not in request.json:
+        return jsonify({'error': 'Missing "text" in request body'}), 400
+
+    text_to_analyze = request.json['text']
+
+    if not text_to_analyze.strip():
+        return jsonify({'error': 'Text cannot be empty'}), 400
+
+    try:
+        # Get prediction and explanation from our model module
+        result = predict_text(text_to_analyze)
+        return jsonify(result)
+
+    except Exception as e:
+        print(f"Error during prediction: {e}")
+        return jsonify({'error': 'An error occurred during prediction.'}), 500
+
+
+if __name__ == '__main__':
+    # Use Gunicorn for production, but Flask's development server is fine for now
+    port = int(os.environ.get('PORT', 8080))
+    app.run(host='0.0.0.0', port=port, debug=True)
